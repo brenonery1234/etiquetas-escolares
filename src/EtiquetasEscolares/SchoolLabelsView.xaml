@@ -1,0 +1,135 @@
+<UserControl x:Class="CentralProducao.Desktop.SchoolLabelsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="clr-namespace:CentralProducao.Desktop">
+ <Grid Margin="16,12,16,12">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,14">
+   <TextBlock Text="Etiquetas escolares" FontSize="25" FontWeight="SemiBold"/>
+   <TextBlock Text="Escolha o tema, confira os cinco formatos e monte o kit." Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+  </StackPanel>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,10,12">
+     <TextBlock Text="Kit comprado" Style="{StaticResource Label}"/>
+     <ComboBox x:Name="KitBox" SelectedIndex="1" SelectionChanged="SettingsSelectionChanged">
+      <ComboBoxItem Content="Inicial · 50 etiquetas" Tag="50"/>
+      <ComboBoxItem Content="Padrão · 100 etiquetas" Tag="100"/>
+      <ComboBoxItem Content="Completo · 200 etiquetas" Tag="200"/>
+     </ComboBox>
+     <TextBlock x:Name="KitCompositionText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,12"/>
+     <TextBlock Text="Código da etiqueta" Style="{StaticResource Label}"/>
+     <DockPanel Margin="0,0,0,9">
+      <Button x:Name="FindCatalogButton" DockPanel.Dock="Right" Content="Selecionar" Click="FindCatalogClicked" Margin="6,0,0,0"/>
+      <TextBox x:Name="CatalogCodeBox" MaxLength="8" CharacterCasing="Upper" KeyDown="CatalogCodeKeyDown" ui:Ui.Placeholder="Ex.: CF01 ou CM01"/>
+     </DockPanel>
+     <TextBlock Text="Tema do catálogo" Style="{StaticResource Label}"/>
+     <ComboBox x:Name="CatalogBox" SelectedIndex="0" SelectionChanged="CatalogSelectionChanged">
+      <ComboBoxItem Content="Escolher tema ou enviar arte" Tag=""/>
+     </ComboBox>
+     <StackPanel x:Name="CatalogFields" Visibility="Collapsed" Margin="0,8,0,0">
+      <TextBlock Text="Nome da criança" Style="{StaticResource Label}"/>
+      <TextBox x:Name="NameBox" MaxLength="80" TextChanged="SettingsChanged" ui:Ui.Placeholder="Nome completo"/>
+      <TextBlock Text="Nome curto para lápis (opcional)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+      <TextBox x:Name="ShortNameBox" MaxLength="30" TextChanged="SettingsChanged" ui:Ui.Placeholder="Em branco usa o primeiro nome"/>
+      <TextBlock Text="Turma ou ano (opcional)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+      <TextBox x:Name="ClassBox" MaxLength="40" TextChanged="SettingsChanged" ui:Ui.Placeholder="Ex.: 3º ano A"/>
+     </StackPanel>
+     <StackPanel x:Name="CanvaFields" Visibility="Collapsed" Margin="0,12,0,0">
+      <Button x:Name="OpenCanvaButton" Content="Abrir catálogo no Canva" Click="OpenCanva" ui:Ui.Icon="external-link"/>
+      <TextBlock x:Name="CanvaSourceText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,6"/>
+      <Button x:Name="EditCanvaModelsButton" Content="Cadastrar modelos do tema" Click="EditCanvaModels"/>
+      <Button x:Name="ConnectCanvaButton" Content="Conectar Canva" Click="ConnectCanva" Margin="0,6,0,0"/>
+     </StackPanel>
+     <TextBlock Text="Cliente ou código do pedido (opcional)" Style="{StaticResource Label}" Margin="0,12,0,0"/>
+     <TextBox x:Name="JobBox" MaxLength="80" TextChanged="SettingsChanged" ui:Ui.Placeholder="Para identificar os PDFs"/>
+     <StackPanel x:Name="ManualArtFields">
+     <TextBlock Text="Imagem de referência aprovada" Style="{StaticResource Label}" Margin="0,12,0,0"/>
+     <StackPanel Orientation="Horizontal">
+      <Button x:Name="ChooseArtButton" Content="Escolher arte JPG / PNG" ui:Ui.Icon="upload" Click="ChooseArt"/>
+      <Button x:Name="ClearArtButton" Content="Remover" Click="ClearArt" Margin="6,0,0,0"/>
+     </StackPanel>
+     <TextBlock x:Name="ArtNameText" Text="Nenhuma arte escolhida" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
+     <TextBlock Text="A arte enviada já deve ter nome e informações finais. A IA adapta a composição; confira letra por letra nos cinco tamanhos antes de aprovar." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,12"/>
+     </StackPanel>
+     <TextBlock Text="Formato para refazer, se necessário" Style="{StaticResource Label}"/>
+     <ComboBox x:Name="ModelBox" SelectedIndex="0" SelectionChanged="ModelSelectionChanged">
+      <ComboBoxItem Content="Grande · 7 × 4 cm" Tag="grande"/>
+      <ComboBoxItem Content="Média · 5 × 2 cm" Tag="media"/>
+      <ComboBoxItem Content="Redonda · Ø 3,5 cm" Tag="redonda"/>
+      <ComboBoxItem Content="Fina · 4 × 0,8 cm" Tag="fina"/>
+      <ComboBoxItem Content="Mini · 2,5 × 0,8 cm" Tag="mini"/>
+     </ComboBox>
+     <Button x:Name="OpenCanvaModelButton" Content="Editar modelo do tema no Canva" Click="OpenCanvaModel"
+             Margin="0,6,0,0" Visibility="Collapsed"/>
+     <Button x:Name="EditStudentCanvaButton" Content="Editar arte deste aluno no Canva" Click="EditStudentCanva"
+             Margin="0,6,0,0" Visibility="Collapsed"/>
+     <Button x:Name="RefreshCanvaButton" Content="Atualizar do Canva" Click="RefreshStudentCanva"
+             Margin="0,6,0,0" Visibility="Collapsed"
+             ToolTip="Traz a arte salva no Canva para o formato selecionado e pede nova aprovação."/>
+     <TextBlock x:Name="ModelStatusText" Text="0 de 5 aprovados" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,10"/>
+     <StackPanel x:Name="AiFields">
+     <TextBlock Text="Ajuste para a IA (opcional)" Style="{StaticResource Label}"/>
+     <TextBox x:Name="GuidanceBox" MaxLength="1000" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="62" TextChanged="GuidanceChanged" ui:Ui.Placeholder="Ex.: mantenha o personagem à esquerda"/>
+     </StackPanel>
+     <Button x:Name="GenerateModelButton" Content="Gerar este modelo com IA" Click="GenerateModel" Margin="0,8,0,0"/>
+     <Button x:Name="AiSettingsButton" Content="Configurar IA" Click="ConfigureAi" Margin="0,6,0,0"/>
+     <Button x:Name="OpenDraftButton" Content="Retomar rascunho" Click="OpenDraft" Margin="0,6,0,0"/>
+     <TextBlock x:Name="DraftPathText" Text="" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,6,0,0"/>
+     <TextBlock x:Name="AiGenerationNote" Text="Na arte enviada, cada adaptação usa uma chamada de IA. Confira os textos nos cinco formatos antes de aprovar." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,8,0,12"/>
+     <TextBlock Text="Pasta de saída" Style="{StaticResource Label}"/>
+     <DockPanel>
+      <Button x:Name="ChooseFolderButton" DockPanel.Dock="Right" Content="Escolher" Click="ChooseFolder" Margin="6,0,0,0"/>
+      <TextBox x:Name="FolderBox" IsReadOnly="True"/>
+     </DockPanel>
+     <Button x:Name="ConfigurePythonButton" Content="Configurar Python do gerador" Click="ConfigurePython" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+     <TextBlock Text="Só após os cinco modelos aprovados a grade e a faca serão montadas. Confira escala 100% e força do meio-corte antes da tiragem." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+   <Grid Grid.Column="2">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" Margin="0,0,0,8" VerticalAlignment="Top">
+     <TextBlock x:Name="StageTitle" Text="Confira os 5 modelos" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <WrapPanel Orientation="Horizontal">
+      <Button x:Name="GenerateAllButton" Content="Gerar os 5 modelos com IA" Click="GenerateAllModels" Margin="0,0,8,4"/>
+      <Button x:Name="ImportCanvaButton" Content="Importar 5 PNGs do Canva" Click="ImportCanvaFolder" Margin="0,0,8,4" Visibility="Collapsed"/>
+      <Button x:Name="ApproveAllButton" Content="Aprovar os 5 modelos" Click="ApproveAllModels" Margin="0,0,8,4" IsEnabled="False"/>
+      <Button x:Name="ParentProofButton" Content="Print para os pais" Click="SaveParentProofClicked" Margin="0,0,8,4" IsEnabled="False" ToolTip="Salva um JPEG com os cinco formatos para enviar aos pais."/>
+      <Button x:Name="PreviewButton" Content="Montar grade e faca" ui:Ui.Icon="layers" Click="GeneratePreview" Margin="0,0,8,4" IsEnabled="False"/>
+      <Button x:Name="CancelButton" Content="Cancelar" Click="Cancel" Margin="0,0,8,4" Visibility="Collapsed"/>
+      <Button x:Name="PreviousPageButton" Content="Página anterior" Click="PreviousPage" Margin="0,0,8,4" IsEnabled="False" Visibility="Collapsed"/>
+      <Button x:Name="NextPageButton" Content="Próxima página" Click="NextPage" Margin="0,0,8,4" IsEnabled="False" Visibility="Collapsed"/>
+      <TextBlock x:Name="PageText" Text="" VerticalAlignment="Center" Margin="0,0,8,4" Visibility="Collapsed"/>
+     </WrapPanel>
+    </StackPanel>
+    <Grid Grid.Row="1">
+     <Border x:Name="ModelStage" Background="{StaticResource Soft}" Padding="12">
+      <Grid>
+       <Image x:Name="ModelPreviewImage" Stretch="Uniform"/>
+       <ScrollViewer x:Name="AllModelsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><WrapPanel x:Name="AllModelsGrid" HorizontalAlignment="Center"/></ScrollViewer>
+      </Grid>
+     </Border>
+     <TabControl x:Name="AssemblyStage" Visibility="Collapsed">
+      <TabItem Header="Impressão"><Border Background="{StaticResource Soft}" Padding="8"><Image x:Name="PrintPreviewImage" Stretch="Uniform"/></Border></TabItem>
+      <TabItem Header="Faca"><Border Background="{StaticResource Soft}" Padding="8"><Image x:Name="CutPreviewImage" Stretch="Uniform"/></Border></TabItem>
+     </TabControl>
+    </Grid>
+    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+     <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold"/>
+     <CheckBox x:Name="ReviewBox" Content="Conferi todas as páginas: arte, nome, quantidades e faca" Checked="ReviewChanged" Unchecked="ReviewChanged" Margin="0,8,0,0" IsEnabled="False" Visibility="Collapsed"/>
+     <StackPanel x:Name="PdfActions" Orientation="Horizontal" Margin="0,8,0,0" Visibility="Collapsed">
+      <Button x:Name="OpenPrintButton" Content="Abrir PDF impressão" Click="OpenPrint" IsEnabled="False"/>
+      <Button x:Name="OpenCutButton" Content="Abrir PDF da faca" Click="OpenCut" IsEnabled="False" Margin="8,0,0,0"/>
+      <Button x:Name="OpenImportCutButton" Content="Mostrar PLT para importar" Click="OpenImportCut" IsEnabled="False" Margin="8,0,0,0"/>
+      <Button x:Name="OpenNativeCutButton" Content="Abrir .Cut no Vinyl Spooler" Click="OpenNativeCut" IsEnabled="False" Margin="8,0,0,0"/>
+     </StackPanel>
+    </StackPanel>
+   </Grid>
+  </Grid>
+  <DockPanel Grid.Row="2" Margin="0,12,0,0">
+   <Button x:Name="SaveButton" Content="Salvar kit e faca" ui:Ui.Icon="save" Style="{StaticResource Primary}" DockPanel.Dock="Right" Click="Save" IsEnabled="False" Margin="8,0,0,0"/>
+   <Button x:Name="NewButton" Content="Novo kit" DockPanel.Dock="Right" Click="NewKit" Margin="8,0,0,0"/>
+   <TextBlock x:Name="FeedbackText" Text="Escolha Lilás, Jardim ou Espaço, ou envie uma arte pronta." TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+  </DockPanel>
+ </Grid>
+</UserControl>
